@@ -1,4 +1,6 @@
 [tools]
+java = "latest"
 node = "26.15.1"
 "npm:prettier" = "latest"
 "npm:typescript" = "latest"
+python = "latest"

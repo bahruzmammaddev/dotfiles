@@ -16,6 +16,7 @@ dotfiles/
 ├── db/           MariaDB, PostgreSQL
 ├── docker/       Docker client and daemon example
 ├── packages/     Homebrew Brewfile, Arch list, Windows winget manifest
+├── tools/        cross-platform Downloads sorter + setup (Linux/WSL systemd, macOS LaunchAgent)
 ├── archive/      disabled Atom configuration
 ├── .github/      CI and test workflows
 ├── install.sh    install packages and link configs into $HOME
@@ -59,6 +60,10 @@ This folder holds language and build-tool configuration. `npm/npmrc` sets npm de
 ### packages
 
 `packages/linux.txt` is the reproducible Arch/Omarchy package list, with official packages under `@pacman` and foreign/AUR packages under `@aur`. `packages/Brewfile` lists macOS Homebrew formulae, taps and casks. `packages/windows/winget.json` lists Windows applications installed by winget. Running `./packages.sh --dump` refreshes Linux or macOS package lists from the current machine; Windows and WSL manifest updates must be run on those systems.
+
+### tools
+
+`tools/downloads-sorter` sorts new top-level files in `~/Downloads` into `apps`, `archives`, `audio`, `configs`, `desktop`, `documents`, `images`, `others`, `public`, `templates` and `videos`. It skips hidden files, symlinks, partial downloads and files younger than 3 seconds, never overwrites (adds ` (1)` suffixes), and is linked to `~/.local/bin/downloads-sorter`. `tools/downloads-setup.sh` creates that folder layout, points XDG user folders into the Downloads categories on Linux/WSL, installs the systemd --user path/timer units from `tools/systemd/` on Linux/WSL, and installs/loads a LaunchAgent (`WatchPaths` + `StartInterval`) on macOS. `install.sh` calls this setup automatically after linking configs. The sorter can also be run manually with `~/.local/bin/downloads-sorter --dry-run`.
 
 ### archive
 
@@ -105,7 +110,7 @@ The installer is cross-platform and performs these editor-addon tasks when suppo
 
 ## Packages
 
-The package lists are not symlinked, so package operations run from inside the repository. On macOS, `brew bundle --file=packages/Brewfile` installs the listed formulae and casks, `brew bundle cleanup --file=packages/Brewfile --force` removes items not in the list, and `brew bundle dump --file=packages/Brewfile --force` refreshes the list from the current system. On Arch, `./packages.sh` installs `packages/linux.txt` through pacman and an available AUR helper, and `./packages.sh --dump` regenerates that file. On Windows, `winget import --import-file packages/windows/winget.json --accept-package-agreements --accept-source-agreements` installs the manifest (or use the PowerShell bootstrap). Elsewhere, `packages.sh` installs the cross-distribution core tools and skips packages without a mapping.
+The package lists are not symlinked, so package operations run from inside the repository. On macOS, `brew bundle --file=packages/Brewfile` installs the listed formulae and casks, `brew bundle cleanup --file=packages/Brewfile --force` removes items not in the list, and `brew bundle dump --file=packages/Brewfile --force` refreshes the list from the current system. On Arch, `./packages.sh` installs `packages/linux.txt` through pacman and an available AUR helper, and `./packages.sh --dump` regenerates that file. On Windows, `winget import --import-file packages/windows/winget.json --accept-package-agreements --accept-source-agreements` installs the manifest (or use the PowerShell bootstrap). `packages/Brewfile` and `packages/windows/winget.json` are kept aligned with the Linux app list; Windows setup runs inside WSL via the PowerShell bootstrap. Elsewhere, `packages.sh` installs the cross-distribution core tools and skips packages without a mapping.
 
 ## Machine-specific git identity
 

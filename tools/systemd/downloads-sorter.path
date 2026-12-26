@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch ~/Downloads for new files
+
+[Path]
+PathChanged=%h/Downloads
+Unit=downloads-sorter.service
+
+[Install]
+WantedBy=paths.target

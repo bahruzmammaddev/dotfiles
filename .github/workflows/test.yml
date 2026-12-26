@@ -49,7 +49,7 @@ jobs:
 
           ./install.sh --no-packages
           ./install.sh --no-packages | tee "$RUNNER_TEMP/second.log"
-          test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 37
+          test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 38
           test -f "$HOME/.gitconfig.local"
           test "$(git config --file "$HOME/.gitconfig.local" --get user.email)" = "bahruzmammadov.dev@gmail.com"
 
@@ -76,6 +76,8 @@ jobs:
           test -L "$HOME/.m2/settings.xml"
           test -L "$HOME/.my.cnf"
           test -L "$HOME/.psqlrc"
+          test -L "$HOME/.local/bin/downloads-sorter"
+          test -d "$HOME/Downloads/images"
 
           ./uninstall.sh .bashrc
           grep -qx old-bashrc "$HOME/.bashrc"
@@ -123,7 +125,7 @@ jobs:
 
           ./install.sh --no-packages
           ./install.sh --no-packages | tee "$RUNNER_TEMP/second.log"
-          test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 37
+          test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 38
           test "$(git config --file "$HOME/.gitconfig.local" --get user.email)" = "bahruzmammadov.dev@gmail.com"
 
           test -L "$HOME/.bashrc"
@@ -139,6 +141,8 @@ jobs:
           test -L "$HOME/.clang-format"
           test -L "$HOME/.my.cnf"
           test -L "$HOME/.psqlrc"
+          test -L "$HOME/.local/bin/downloads-sorter"
+          test -d "$HOME/Downloads/images"
 
           ./uninstall.sh
           grep -qx old-bashrc "$HOME/.bashrc"
@@ -200,7 +204,7 @@ jobs:
 
           ./install.sh --no-packages
           ./install.sh --no-packages | tee "$HOME/second.log"
-          test "$(grep -c '^OK' "$HOME/second.log")" -eq 37
+          test "$(grep -c '^OK' "$HOME/second.log")" -eq 38
 
           test -L "$HOME/.bashrc"
           test -L "$HOME/.zshrc"
@@ -216,6 +220,8 @@ jobs:
           test -L "$HOME/.docker/config.json"
           test -L "$HOME/.my.cnf"
           test -L "$HOME/.psqlrc"
+          test -L "$HOME/.local/bin/downloads-sorter"
+          test -d "$HOME/Downloads/images"
 
           ./uninstall.sh .zshrc
           test ! -L "$HOME/.zshrc"

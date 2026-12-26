@@ -1,8 +1,5 @@
-for brewExecutable in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew /usr/local/bin/brew; do
-  if [[ -x "$brewExecutable" ]]; then
-    eval "$("$brewExecutable" shellenv)"
-    break
-  fi
-done
+#
+# ~/.bash_profile
+#
 
 [[ -f ~/.bashrc ]] && . ~/.bashrc

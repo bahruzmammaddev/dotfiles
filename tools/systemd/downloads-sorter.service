@@ -1,0 +1,6 @@
+[Unit]
+Description=Sort new files in ~/Downloads into category folders
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/downloads-sorter

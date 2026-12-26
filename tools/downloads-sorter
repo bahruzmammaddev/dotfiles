@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Sort new files in ~/Downloads (top-level only) into category folders.
+
+- Never touches subfolders, hidden files, symlinks or partial downloads.
+- Never overwrites: name collisions get " (1)", " (2)", ...
+- Dry run: downloads-sorter --dry-run
+"""
+import argparse
+import logging
+import shutil
+import time
+from pathlib import Path
+
+DOWNLOADS = Path.home() / "Downloads"
+LOG = Path.home() / ".local/state/downloads-sorter.log"
+MIN_AGE_SECONDS = 3
+
+CATEGORIES = {
+    "images": {".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".bmp", ".heic", ".avif", ".tiff", ".ico"},
+    "documents": {".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx",
+                  ".txt", ".md", ".csv", ".odt", ".ods", ".odp", ".epub", ".rtf",
+                  ".html", ".htm"},
+    "archives": {".zip", ".rar", ".7z", ".tar", ".gz", ".bz2", ".xz", ".tgz", ".iso"},
+    "audio": {".mp3", ".wav", ".flac", ".ogg", ".m4a", ".aac", ".opus", ".wma"},
+    "videos": {".mp4", ".mkv", ".mov", ".avi", ".webm", ".m4v", ".wmv", ".flv"},
+    "apps": {".deb", ".rpm", ".appimage", ".exe", ".msi", ".apk", ".flatpakref", ".flatpakrepo"},
+    "configs": {".json", ".yaml", ".yml", ".toml", ".ini", ".conf", ".cfg", ".xml",
+                ".cer", ".crt", ".pem", ".key"},
+}
+# Any regular file whose extension is not listed above goes to "others"
+DEFAULT_CATEGORY = "others"
+PARTIAL_SUFFIXES = (".part", ".crdownload", ".tmp", ".download", ".opdownload", ".aria2")
+
+
+def category_for(name: str):
+    ext = Path(name).suffix.lower()
+    for category, extensions in CATEGORIES.items():
+        if ext in extensions:
+            return category
+    return DEFAULT_CATEGORY
+
+
+def unique_destination(dest: Path) -> Path:
+    if not dest.exists():
+        return dest
+    stem, suffix = dest.stem, dest.suffix
+    counter = 1
+    while True:
+        candidate = dest.with_name(f"{stem} ({counter}){suffix}")
+        if not candidate.exists():
+            return candidate
+        counter += 1
+
+
+def sort_downloads(dry_run: bool = False) -> None:
+    if not DOWNLOADS.is_dir():
+        return
+    now = time.time()
+    for entry in sorted(DOWNLOADS.iterdir()):
+        try:
+            if entry.is_symlink() or not entry.is_file():
+                continue
+            name = entry.name
+            if name.startswith("."):
+                continue
+            if name.lower().endswith(PARTIAL_SUFFIXES):
+                continue
+            if now - entry.stat().st_mtime < MIN_AGE_SECONDS:
+                continue  # still being written; next trigger will pick it up
+            category = category_for(name)
+            if category is None:
+                logging.info("SKIP unmapped: %s", name)
+                continue
+            target_dir = DOWNLOADS / category
+            target = unique_destination(target_dir / name)
+            if dry_run:
+                print(f"[dry-run] {entry} -> {target}")
+                continue
+            target_dir.mkdir(exist_ok=True)
+            shutil.move(str(entry), str(target))
+            logging.info("MOVED %s -> %s", name, target.relative_to(DOWNLOADS))
+        except Exception as exc:  # keep sorting the rest
+            logging.error("ERROR %s: %s", entry, exc)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dry-run", action="store_true", help="show moves without doing them")
+    args = parser.parse_args()
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(filename=LOG, level=logging.INFO,
+                        format="%(asctime)s %(levelname)s %(message)s")
+    sort_downloads(dry_run=args.dry_run)
+
+
+if __name__ == "__main__":
+    main()

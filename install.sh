@@ -64,6 +64,7 @@ manifest=(
   "terminal/ghostty.config:.config/ghostty/config"
   "git/lazygit/config.yml:.config/lazygit/config.yml"
   "shell/mise/config.toml:.config/mise/config.toml"
+  "tools/downloads-sorter:.local/bin/downloads-sorter"
 )
 
 requiredCommandsFor() {
@@ -372,6 +373,8 @@ createDefaultGitIdentity
 for entry in "${manifest[@]}"; do
   linkConfig "$entry"
 done
+
+"$repositoryDirectory/tools/downloads-setup.sh"
 
 syncEditorExtensions
 

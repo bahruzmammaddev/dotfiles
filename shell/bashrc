@@ -1,111 +1,17 @@
-if [[ -r /usr/share/omarchy/default/bash/env-bootstrap ]]; then
-  source /usr/share/omarchy/default/bash/env-bootstrap
-fi
+# Omarchy environment (OMARCHY_PATH + PATH), needed even for non-interactive shells
+[[ -r /usr/share/omarchy/default/bash/env-bootstrap ]] && source /usr/share/omarchy/default/bash/env-bootstrap
 
+# If not running interactively, don't do anything else (leave this above the rc source)
 [[ $- != *i* ]] && return
 
-if [[ -n "${OMARCHY_PATH:-}" && -r "$OMARCHY_PATH/default/bash/rc" ]]; then
-  source "$OMARCHY_PATH/default/bash/rc"
-fi
+# All the default Omarchy aliases and functions
+# (don't mess with these directly, just overwrite them here!)
+source "$OMARCHY_PATH/default/bash/rc"
 
-case ":$PATH:" in
-  *":$HOME/.local/bin:"*) ;;
-  *) export PATH="$HOME/.local/bin:$PATH" ;;
-esac
+# Add your own exports, aliases, and functions here.
+#
+# Make an alias for invoking commands you use constantly
+# alias p='python'
 
-for llvmBinaryDirectory in /opt/homebrew/opt/llvm/bin /usr/local/opt/llvm/bin; do
-  if [[ -d "$llvmBinaryDirectory" ]]; then
-    case ":$PATH:" in
-      *":$llvmBinaryDirectory:"*) ;;
-      *) export PATH="$PATH:$llvmBinaryDirectory" ;;
-    esac
-  fi
-done
-
-export EDITOR="${EDITOR:-nvim}"
-export VISUAL="${VISUAL:-$EDITOR}"
-export PAGER="${PAGER:-less}"
-export LESS="${LESS:--FRX}"
-
-if [[ -z "${BROWSER:-}" ]] && command -v google-chrome >/dev/null 2>&1; then
-  export BROWSER=google-chrome
-fi
-if [[ -z "${TERMINAL:-}" ]]; then
-  if command -v ghostty >/dev/null 2>&1; then export TERMINAL=ghostty
-  elif command -v xdg-terminal-exec >/dev/null 2>&1; then export TERMINAL=xdg-terminal-exec
-  fi
-fi
-
-export HISTSIZE=100000
-export HISTFILESIZE=200000
-export HISTCONTROL=ignoreboth:erasedups
-shopt -s histappend checkwinsize globstar
-
-case ":$PATH:" in
-  *":$HOME/.local/share/mise/shims:"*) ;;
-  *) export PATH="$HOME/.local/share/mise/shims:$PATH" ;;
-esac
-
-if command -v starship >/dev/null 2>&1; then
-  eval "$(starship init bash)"
-fi
-
-if command -v zoxide >/dev/null 2>&1; then
-  eval "$(zoxide init bash)"
-fi
-
-if command -v fzf >/dev/null 2>&1 && fzf --bash >/dev/null 2>&1; then
-  eval "$(fzf --bash)"
-fi
-
-if command -v mise >/dev/null 2>&1; then
-  eval "$(mise activate bash)"
-fi
-
-for chrubyScript in \
-  /usr/share/chruby/chruby.sh \
-  /opt/homebrew/opt/chruby/share/chruby/chruby.sh \
-  /usr/local/opt/chruby/share/chruby/chruby.sh; do
-  [[ -r "$chrubyScript" ]] && { source "$chrubyScript"; break; }
-done
-for chrubyAutoScript in \
-  /usr/share/chruby/auto.sh \
-  /opt/homebrew/opt/chruby/share/chruby/auto.sh \
-  /usr/local/opt/chruby/share/chruby/auto.sh; do
-  [[ -r "$chrubyAutoScript" ]] && { source "$chrubyAutoScript"; break; }
-done
-
-if command -v eza >/dev/null 2>&1; then
-  alias ls='eza --group-directories-first --icons'
-  alias ll='eza -lah --group-directories-first --icons'
-  alias la='eza -lah --group-directories-first --icons'
-  alias lt='eza --tree --level=2'
-else
-  alias ll='ls -lah'
-  alias la='ls -A'
-fi
-
-if command -v bat >/dev/null 2>&1; then
-  alias cat='bat --paging=never'
-fi
-
-if command -v nvim >/dev/null 2>&1; then
-  alias vim='nvim'
-  alias v='nvim'
-fi
-
-alias gs='git status -sb'
-alias gd='git diff'
-alias ga='git add'
-alias gc='git commit'
-alias gp='git push'
-alias gl='git pull'
-alias gco='git checkout'
-alias gb='git branch'
-alias glog='git log --oneline --graph --decorate -20'
-
-alias ..='cd ..'
-alias ...='cd ../..'
-alias reload='source ~/.bashrc'
-
-[[ -f ~/.extra ]] && source ~/.extra
+# Omarchy transcode: pick media from ~/Downloads (no ~/Pictures or ~/Videos)
+alias transcode='omarchy transcode --path "$HOME/Downloads"'

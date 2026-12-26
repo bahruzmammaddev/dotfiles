@@ -1,6 +1,6 @@
 {
   "$schema": "https://aka.ms/winget-packages.schema.2.0.json",
-  "CreationDate": "2026-12-23T00:00:00.000+00:00",
+  "CreationDate": "2026-12-26T00:00:00.0000000Z",
   "Sources": [
     {
       "Packages": [
@@ -48,6 +48,36 @@
         },
         {
           "PackageIdentifier": "mpv.net"
+        },
+        {
+          "PackageIdentifier": "Brave.Brave"
+        },
+        {
+          "PackageIdentifier": "Anthropic.Claude"
+        },
+        {
+          "PackageIdentifier": "ElementLabs.LMStudio"
+        },
+        {
+          "PackageIdentifier": "Perplexity.Perplexity"
+        },
+        {
+          "PackageIdentifier": "Google.Antigravity"
+        },
+        {
+          "PackageIdentifier": "xAI.GrokBot"
+        },
+        {
+          "PackageIdentifier": "Sourcegraph.Amp"
+        },
+        {
+          "PackageIdentifier": "Herdr.Herdr"
+        },
+        {
+          "PackageIdentifier": "OpenClaw.OpenClawCompanion"
+        },
+        {
+          "PackageIdentifier": "OpenAI.Codex"
         }
       ],
       "SourceDetails": {

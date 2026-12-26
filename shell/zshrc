@@ -99,3 +99,9 @@ alias ...='cd ../..'
 alias reload='source ~/.zshrc'
 
 [[ -f ~/.extra ]] && source ~/.extra
+
+# OpenClaw Completion
+[ -f '/home/bahruzmammad/.openclaw/completions/openclaw.zsh' ] && source '/home/bahruzmammad/.openclaw/completions/openclaw.zsh'
+
+# Omarchy transcode: pick media from ~/Downloads (no ~/Pictures or ~/Videos)
+alias transcode='omarchy transcode --path "$HOME/Downloads"'
