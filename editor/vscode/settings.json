@@ -7,14 +7,14 @@
   "editor.formatOnSave": true,
   "editor.codeActions.triggerOnFocusChange": true,
   "editor.codeActionsOnSave": {
-    "source.sort.json": "always",
+    "source.sort.json": "always"
   },
   "[javascript]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
   "window.menuBarVisibility": "compact",
   "window.commandCenter": false,
   "workbench.layoutControl.enabled": false,
   "chat.titleBar.openInAgentsWindow.enabled": false,
-  "workbench.browser.showInTitleBar": false,
+  "workbench.browser.showInTitleBar": false
 }
