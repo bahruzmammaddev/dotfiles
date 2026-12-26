@@ -1,2 +1,10 @@
 # Zed extension IDs for auto_install_extensions
 # Add one extension ID per line.
+java
+kotlin
+golangci-lint
+django
+pylsp
+pytest-language-server
+toml
+dockerfile

@@ -40,13 +40,15 @@ fi
 for chrubyScript in \
   /usr/share/chruby/chruby.sh \
   /opt/homebrew/opt/chruby/share/chruby/chruby.sh \
-  /usr/local/opt/chruby/share/chruby/chruby.sh; do
+  /usr/local/opt/chruby/share/chruby/chruby.sh \
+  "$HOME/.local/share/chruby/chruby.sh"; do
   [[ -r "$chrubyScript" ]] && { source "$chrubyScript"; break; }
 done
 for chrubyAutoScript in \
   /usr/share/chruby/auto.sh \
   /opt/homebrew/opt/chruby/share/chruby/auto.sh \
-  /usr/local/opt/chruby/share/chruby/auto.sh; do
+  /usr/local/opt/chruby/share/chruby/auto.sh \
+  "$HOME/.local/share/chruby/auto.sh"; do
   [[ -r "$chrubyAutoScript" ]] && { source "$chrubyAutoScript"; break; }
 done
 

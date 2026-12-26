@@ -78,6 +78,39 @@
         },
         {
           "PackageIdentifier": "OpenAI.Codex"
+        },
+        {
+          "PackageIdentifier": "EclipseAdoptium.Temurin.21.JDK"
+        },
+        {
+          "PackageIdentifier": "GoLang.Go"
+        },
+        {
+          "PackageIdentifier": "GolangCI.golangci-lint"
+        },
+        {
+          "PackageIdentifier": "OpenJS.NodeJS.LTS"
+        },
+        {
+          "PackageIdentifier": "pnpm.pnpm"
+        },
+        {
+          "PackageIdentifier": "Yarn.Yarn"
+        },
+        {
+          "PackageIdentifier": "Oven-sh.Bun"
+        },
+        {
+          "PackageIdentifier": "Python.Python.3.13"
+        },
+        {
+          "PackageIdentifier": "astral-sh.uv"
+        },
+        {
+          "PackageIdentifier": "astral-sh.ruff"
+        },
+        {
+          "PackageIdentifier": "jdx.mise"
         }
       ],
       "SourceDetails": {

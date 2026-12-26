@@ -4,7 +4,7 @@ Personal dotfiles and environment configuration.
 
 ## Layout
 
-The repository keeps tracked configuration files grouped by application domain and links them into the home directory as symlinks. Each tracked path is registered in the `manifest` array in `install.sh` and `uninstall.sh`, where the value before the colon is the repository path and the value after it is the destination. Special prefixes resolve platform-specific destinations, so `__vscode__` points to the VS Code user directory and `__sublime__` points to the Sublime Text user directory. Existing destination files are moved into `~/.dotfiles_backup/<timestamp>` before a link is created.
+The repository keeps tracked configuration files grouped by application domain and links them into the home directory as symlinks. Each tracked path is registered in the `manifest` array in `install.sh` and `uninstall.sh`, where the value before the colon is the repository path and the value after it is the destination. Special prefixes resolve platform-specific destinations on Linux, macOS and Windows: `__vscode__`, `__sublime__`, `__zed__`, `__go__`, `__pip__`, `__poetry__` and `__ruff__`. Existing destination files are moved into `~/.dotfiles_backup/<timestamp>` before a link is created.
 
 ```text
 dotfiles/
@@ -12,10 +12,10 @@ dotfiles/
 ├── git/          git, gh, lazygit configs
 ├── editor/       Neovim, Vim, VS Code, Sublime Text, Zed, EditorConfig
 ├── terminal/     tmux, ghostty
-├── lang/         npm, pip, clang, gradle, maven
+├── lang/         npm, pip, Go, Python, clang, gradle, maven
 ├── db/           MariaDB, PostgreSQL
 ├── docker/       Docker client and daemon example
-├── packages/     Homebrew Brewfile, Arch list, Windows winget manifest
+├── packages/     Homebrew Brewfile, Arch list, Debian/Ubuntu and Fedora lists, Windows winget manifest
 ├── tools/        cross-platform Downloads sorter + setup (Linux/WSL systemd, macOS LaunchAgent)
 ├── archive/      disabled Atom configuration
 ├── .github/      CI and test workflows
@@ -27,7 +27,7 @@ dotfiles/
 
 ### Root files
 
-`install.sh` is the main entry point. It runs `packages.sh` when package installation is enabled, migrates an existing Git identity, creates `~/.gitconfig.local` when needed, links every available tracked config, installs configured editor extensions and packages, and syncs Neovim plugins. `uninstall.sh` removes managed symlinks and restores the newest matching backup, for either every tracked config or a single selected config. `packages.sh` installs packages, applies runtime and default-application settings, syncs Neovim plugins, and can dump the current package state. `README.md` documents setup and daily workflows. `.gitignore` excludes local secrets and editor clutter, while `.gitattributes` normalizes text files to LF line endings.
+`install.sh` is the main entry point. It runs `packages.sh` when package installation is enabled, migrates an existing Git identity, creates `~/.gitconfig.local` when needed, links every available tracked config, installs configured editor extensions and packages, and syncs Neovim plugins. `uninstall.sh` removes managed symlinks and restores the newest matching backup, for either every tracked config or a single selected config. `packages.sh` upgrades and installs packages for Arch/Omarchy, Debian/Ubuntu/Mint/Pop!_OS, Fedora/RHEL-like distributions, macOS and Windows, applies runtime and default-application settings, syncs Neovim plugins, and can dump the current package state on Homebrew/Arch. `README.md` documents setup and daily workflows. `.gitignore` excludes local secrets and editor clutter, while `.gitattributes` normalizes text files to LF line endings.
 
 ### shell
 
@@ -47,7 +47,7 @@ This folder holds interactive shell configuration. `bashrc`, `bash_profile`, `pr
 
 ### lang
 
-This folder holds language and build-tool configuration. `npm/npmrc` sets npm defaults, `pip/pip.conf` sets Python package behavior, `clang/` holds `clang-format` and `clang-tidy` styles, `gradle/gradle.properties` sets Gradle defaults, and `maven/settings.xml` configures Maven settings.
+This folder holds language and build-tool configuration. `npm/npmrc` sets npm defaults, `pip/pip.conf` sets Python package behavior, `go/env` configures Go modules and toolchains, `python/ruff.toml` configures Ruff linting/formatting, `python/poetry-config.toml` enables in-project Poetry virtualenvs, `clang/` holds `clang-format` and `clang-tidy` styles, `gradle/gradle.properties` sets Gradle defaults, and `maven/settings.xml` configures Maven settings. Destinations follow each tool's OS conventions: XDG paths on Linux, Library/Application Support on macOS for Go/pip/Poetry, and APPDATA on Windows for VS Code, Sublime Text, Zed, Go, pip, Poetry and Ruff.
 
 ### db
 
@@ -59,7 +59,7 @@ This folder holds language and build-tool configuration. `npm/npmrc` sets npm de
 
 ### packages
 
-`packages/linux.txt` is the reproducible Arch/Omarchy package list, with official packages under `@pacman` and foreign/AUR packages under `@aur`. `packages/Brewfile` lists macOS Homebrew formulae, taps and casks. `packages/windows/winget.json` lists Windows applications installed by winget. Running `./packages.sh --dump` refreshes Linux or macOS package lists from the current machine; Windows and WSL manifest updates must be run on those systems.
+`packages/linux.txt` is the reproducible Arch/Omarchy package list, with official packages under `@pacman` and foreign/AUR packages under `@aur`. `packages/Brewfile` lists macOS Homebrew formulae, taps and casks. `packages/debian.txt` lists additional apt packages for Debian, Ubuntu, Linux Mint and Pop!_OS, and `packages/fedora.txt` lists additional dnf packages for Fedora/RHEL-like systems. `packages/windows/winget.json` lists Windows applications installed by winget. The manifests and `packages.sh` core mappings cover Java/JVM tooling, Go and Go analysis tools, JavaScript package managers/linters and Python tooling (JDK/Kotlin, Maven/Gradle, Go/gopls/delve/golangci-lint/gofumpt/govulncheck/staticcheck, Node/npm/pnpm/yarn/bun/TypeScript/Prettier/ESLint, Python/uv/pipx/Ruff/mypy/Black/pytest/Poetry, plus desktop apps). Packages unavailable in a distro's default repositories are installed by `packages.sh` fallbacks (npm/pipx/go install or official upstream binaries) or skipped when no mapping exists. Running `./packages.sh --dump` refreshes Homebrew or Arch package lists from the current machine; Debian/Fedora manifests are curated and can be refreshed with `./packages.sh`. When `chruby` or `ruby-install` packages are unavailable, `packages.sh` builds them from source into `~/.local`, and `shell/zshrc` loads chruby from both system and user-local paths. Windows winget imports the same core toolchains where packages exist (Temurin JDK, Go, Node LTS, pnpm, Yarn, Bun, Python 3.13, uv, Ruff, golangci-lint and mise); install Maven, Gradle, Kotlin and remaining Go/Python tools with mise or the package's own manager after import.
 
 ### tools
 
@@ -71,7 +71,7 @@ This folder holds language and build-tool configuration. `npm/npmrc` sets npm de
 
 ### .github
 
-`workflows/ci.yml` runs syntax checks, shellcheck, manifest consistency checks and configuration format validation. `workflows/test.yml` tests installation, single-config removal and full uninstallation in sandbox homes on Linux and macOS, then verifies WSL installation, removal and package dry-run output.
+`workflows/ci.yml` runs syntax checks, shellcheck, manifest consistency checks and configuration format validation. `workflows/test.yml` tests installation, single-config removal and full uninstallation in sandbox homes on Linux and macOS, then verifies WSL installation, removal and package dry-run output, and previews package/OS upgrade plans inside Debian, Ubuntu and Fedora containers.
 
 ## Bootstrap on a new machine
 
@@ -87,13 +87,32 @@ To clone and install manually, run the same two steps yourself:
 git clone https://github.com/bahruzmammaddev/dotfiles.git ~/Projects/dotfiles && cd ~/Projects/dotfiles && ./install.sh
 ```
 
-On Windows, the PowerShell bootstrap requests administrator access, installs Git, Chrome, VS Code, Windows Terminal, PowerShell 7, 7-Zip and Ghostty with winget, sets Windows Terminal as the default terminal, opens the default apps page for Chrome, enables systemd in the Ubuntu WSL distribution, installs curl and Git inside it, and then runs the shell bootstrap there.
+On Windows, the PowerShell bootstrap requests administrator access, installs the Windows application and toolchain packages from the same winget list (Git, Chrome, VS Code, Windows Terminal, PowerShell 7, 7-Zip, Ghostty, Temurin JDK, Go, golangci-lint, Node.js, pnpm, Yarn, Bun, Python, uv, Ruff and mise), sets Windows Terminal as the default terminal, opens the default apps page for Chrome, enables systemd in the Ubuntu WSL distribution, installs curl and Git inside it, and then runs the shell bootstrap there.
+
+Windows git-bash/MSYS linking resolves `APPDATA` and `LOCALAPPDATA` through `cygpath`, uses native symlinks when available, and falls back to directory junctions/file hardlinks or a content-matching copy. The same link and uninstall behavior applies on macOS and Linux, with XDG paths on Linux, `Library/Application Support` on macOS, and roaming APPDATA paths on Windows.
+
+```powershell
+winget import --import-file packages\windows\winget.json --accept-package-agreements --accept-source-agreements
+mise use -g maven@latest gradle@latest kotlin@latest
+go install golang.org/x/tools/gopls@latest
+go install github.com/go-delve/delve/cmd/dlv@latest
+go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+go install mvdan.cc/gofumpt@latest
+go install golang.org/x/vuln/cmd/govulncheck@latest
+go install honnef.co/go/tools/cmd/staticcheck@latest
+npm install -g typescript prettier eslint pnpm yarn
+uv tool install ruff
+uv tool install mypy
+uv tool install black
+uv tool install pytest
+uv tool install poetry
+```
 
 ```powershell
 irm https://gist.githubusercontent.com/bahruzmammaddev/c871894b5743b48bdc72a842068fbd70/raw/dotfiles-bootstrap.ps1 | iex
 ```
 
-The current bootstrap scripts are hosted in public Gist [`c871894b5743b48bdc72a842068fbd70`](https://gist.github.com/bahruzmammaddev/c871894b5743b48bdc72a842068fbd70). They update the current machine, sync supported package manifests and run the dotfiles installer for Linux, macOS, WSL and Windows bootstrap flows.
+The current bootstrap scripts are hosted in public Gist [`c871894b5743b48bdc72a842068fbd70`](https://gist.github.com/bahruzmammaddev/c871894b5743b48bdc72a842068fbd70). They upgrade and install supported packages and run the dotfiles installer for Linux, macOS, WSL and Windows bootstrap flows.
 
 ## Usage
 
@@ -108,9 +127,19 @@ The installer is cross-platform and performs these editor-addon tasks when suppo
 
 `./packages.sh --dry-run` previews package actions, `./packages.sh --defaults` applies default application handlers, `./packages.sh --sync-neovim` syncs Neovim only, and `./packages.sh --dump` refreshes a platform package list. Configurations are skipped when their required application command is unavailable, and existing destination files are backed up before replacement.
 
+### Upgrades
+
+`./packages.sh` upgrades installed packages before installing new ones by default. Use `./packages.sh --no-upgrade` to skip that step, `./packages.sh --upgrade` to upgrade installed packages only, `./packages.sh --upgrade-os` (or `--distro-upgrade`) to run the distribution/OS release upgrade flow, and `./packages.sh --upgrade-all` to run both. Combine any mode with `--dry-run` to print the planned commands without making changes.
+
+- Arch/Omarchy: `pacman -Syu` for packages and rolling release updates.
+- Debian/Ubuntu/Mint/Pop!_OS: `apt-get update` and `apt-get upgrade` for packages; `--upgrade-os` updates Debian apt sources to the next stable codename from `distro-info` before `apt-get full-upgrade`, or runs `do-release-upgrade` on Ubuntu and Ubuntu derivatives.
+- Fedora: `dnf makecache` and `dnf upgrade` for packages; `--upgrade-os` downloads the next Fedora release with `dnf system-upgrade download` and prints the reboot command to apply it. Other RHEL-like systems run `dnf upgrade` and `dnf distro-sync`; major RHEL upgrades still follow the vendor procedure.
+- macOS: `brew update && brew upgrade` for packages and `softwareupdate --install --all` for OS updates.
+- Windows: `winget upgrade --all` for packages; Windows Update/Settings remains the OS update path.
+
 ## Packages
 
-The package lists are not symlinked, so package operations run from inside the repository. On macOS, `brew bundle --file=packages/Brewfile` installs the listed formulae and casks, `brew bundle cleanup --file=packages/Brewfile --force` removes items not in the list, and `brew bundle dump --file=packages/Brewfile --force` refreshes the list from the current system. On Arch, `./packages.sh` installs `packages/linux.txt` through pacman and an available AUR helper, and `./packages.sh --dump` regenerates that file. On Windows, `winget import --import-file packages/windows/winget.json --accept-package-agreements --accept-source-agreements` installs the manifest (or use the PowerShell bootstrap). `packages/Brewfile` and `packages/windows/winget.json` are kept aligned with the Linux app list; Windows setup runs inside WSL via the PowerShell bootstrap. Elsewhere, `packages.sh` installs the cross-distribution core tools and skips packages without a mapping.
+The package lists are not symlinked, so package operations run from inside the repository. On macOS, `brew bundle --file=packages/Brewfile` installs the listed formulae and casks, `brew bundle cleanup --file=packages/Brewfile --force` removes items not in the list, and `brew bundle dump --file=packages/Brewfile --force` refreshes the list from the current system. On Arch, `./packages.sh` installs `packages/linux.txt` through pacman and an available AUR helper, and `./packages.sh --dump` regenerates `packages/linux.txt`. On Debian/Ubuntu/Mint/Pop!_OS, `./packages.sh` uses apt with `packages/debian.txt` plus the core tool mappings, then installs missing language tools through npm, pipx, Go or upstream binaries. On Fedora and RHEL-like distributions, it uses `dnf`/`dnf5` with `packages/fedora.txt` plus the same mappings and fallbacks. On Windows, `winget import --import-file packages/windows/winget.json --accept-package-agreements --accept-source-agreements` installs the manifest (or use the PowerShell bootstrap); `./packages.sh --upgrade` runs `winget upgrade --all` from git-bash/MSYS. `packages/Brewfile` and `packages/windows/winget.json` are kept aligned with the Linux app list, and Windows setup runs inside WSL via the PowerShell bootstrap. Use `./packages.sh --dry-run` to review the selected package names and planned upgrade actions before applying them.
 
 ## Machine-specific git identity
 
@@ -118,7 +147,7 @@ Git identity and GitHub credential helpers live in `~/.gitconfig.local`, which i
 
 ## Adding a new config
 
-Place the new file in the folder that matches its purpose. Add a `source:target` entry to the `manifest` array in both `install.sh` and `uninstall.sh`, using a target relative to the home directory or a special `__vscode__` or `__sublime__` prefix. If the config requires an application command before linking, also add a matching case in `requiredCommandsFor` in `install.sh`. Run `./install.sh --no-packages` to create the link. The installer reports whether the file was linked, already linked or skipped, backs up an existing destination first, and leaves the change visible in both the install and uninstall flows. For example, a new prompt config is placed at `shell/example.toml`, registered as `shell/example.toml:.config/example.toml`, linked with `./install.sh --no-packages`, and then committed with the manifest updates.
+Place the new file in the folder that matches its purpose. Add a `source:target` entry to the `manifest` array in both `install.sh` and `uninstall.sh`, using a target relative to the home directory or a special `__vscode__`, `__sublime__`, `__zed__`, `__go__`, `__pip__`, `__poetry__` or `__ruff__` prefix. If the config requires an application command before linking, also add a matching case in `requiredCommandsFor` in `install.sh`. Run `./install.sh --no-packages` to create the link. The installer reports whether the file was linked, already linked or skipped, backs up an existing destination first, and leaves the change visible in both the install and uninstall flows. On Windows/MSYS, linking prefers native symlinks, then junctions/hardlinks, and falls back to a tracked copy when symlink privileges are unavailable; uninstall removes only links/copies that still match the repository. For example, a new prompt config is placed at `shell/example.toml`, registered as `shell/example.toml:.config/example.toml`, linked with `./install.sh --no-packages`, and then committed with the manifest updates.
 
 ## Removing a single tracked config
 
@@ -144,4 +173,4 @@ On macOS, accept interactive Homebrew and Xcode Command Line Tools prompts, then
 
 On Windows, approve the administrator prompt, keep App Installer available for winget, reboot if WSL requests it, finish the Ubuntu user creation, and select Google Chrome in Default Apps because Windows cannot script that choice.
 
-Package coverage is platform-aware: Arch/Omarchy installs `packages/linux.txt`, macOS uses `packages/Brewfile`, Windows uses winget, and Ubuntu/WSL uses the cross-distribution package mappings plus the bootstrap updates. AUR packages require `yay` or `paru`. Run `./packages.sh --dry-run` to review Linux package actions before installing.
+Package coverage is platform-aware: Arch/Omarchy installs `packages/linux.txt`, macOS uses `packages/Brewfile`, Windows uses winget, Debian/Ubuntu/Mint/Pop!_OS use apt with `packages/debian.txt`, and Fedora/RHEL-like systems use dnf with `packages/fedora.txt`; all Unix package flows share the core tool mappings and upstream fallbacks. AUR packages require `yay` or `paru`. Run `./packages.sh --dry-run` to review Linux package and upgrade actions before installing, and run the explicit `--upgrade-os` flow separately when you are ready to change distribution releases.

@@ -32,3 +32,8 @@ jobs:
           for jsonFile in editor/vscode/*.json editor/zed/*.json editor/zed/themes/*.json shell/prettier/*.json docker/*.json editor/nvim/lazyvim.json editor/nvim/lazy-lock.json; do
             python3 -m json.tool "$jsonFile" >/dev/null
           done
+      - name: TOML syntax
+        run: |
+          for tomlFile in shell/mise/config.toml lang/python/ruff.toml lang/python/poetry-config.toml; do
+            python3 -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' "$tomlFile"
+          done

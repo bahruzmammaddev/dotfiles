@@ -4,3 +4,12 @@ catppuccin.catppuccin-vsc
 oldjobobo.lumon-theme
 qufiwefefwoyn.kanagawa
 rikkarth.ship-at-sea
+redhat.java
+vscjava.vscode-java-pack
+vscjava.vscode-gradle
+fwcd.kotlin
+golang.go
+dbaeumer.vscode-eslint
+ms-python.python
+ms-python.vscode-pylance
+charliermarsh.ruff

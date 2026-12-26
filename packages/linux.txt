@@ -23,6 +23,7 @@ brave-bin
 brightnessctl
 btop
 btrfs-progs
+bun
 calf
 ccid
 chezmoi
@@ -35,6 +36,7 @@ cups
 cups-filters
 cups-pk-helper
 ddcutil
+delve
 disktree-bin
 docker
 docker-buildx
@@ -42,6 +44,8 @@ docker-compose
 dosfstools
 dotnet-runtime
 efibootmgr
+eslint
+eslint_d
 exfatprogs
 expac
 eza
@@ -78,7 +82,12 @@ gnome-themes-extra
 gnupg
 gnutls
 go
+go-tools
+gofumpt
+golangci-lint
 google-chrome
+gopls
+govulncheck
 gpu-screen-recorder
 gradle
 grim
@@ -108,6 +117,7 @@ jdk-openjdk
 jq
 kernel-modules-hook
 kmscon
+kotlin
 ladybird-bin
 lazygit
 less
@@ -138,6 +148,7 @@ meson
 mise-bin
 mkinitcpio
 mpv
+mypy
 networkmanager
 ninja
 nmap
@@ -187,15 +198,20 @@ pipewire-pulse
 plain
 playwright-cli
 plocate
+pnpm
 podman
 postgresql
 postgresql-libs
 prettier
+pyright
 python
+python-black
 python-gobject
 python-pip
 python-pipx
+python-poetry
 python-poetry-core
+python-pytest
 qemu-user-static-binfmt
 qmk
 qpwgraph
@@ -210,6 +226,7 @@ rocm-smi-lib
 rocminfo
 rtkit
 ruby
+ruff
 rust
 scrcpy
 sddm
@@ -218,6 +235,7 @@ socat
 sof-firmware
 spotify-launcher
 starship
+staticcheck
 steam
 stow
 sublime-text-4
@@ -269,6 +287,7 @@ xorg-xhost
 xorg-xrandr
 xpadneo
 xz
+yarn
 yay
 yt-dlp
 zbar

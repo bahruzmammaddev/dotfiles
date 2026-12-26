@@ -21,6 +21,16 @@
     "dark": "Zed (Default)"
   },
   "theme": "Omazed",
+  "auto_install_extensions": {
+    "django": true,
+    "dockerfile": true,
+    "golangci-lint": true,
+    "java": true,
+    "kotlin": true,
+    "pylsp": true,
+    "pytest-language-server": true,
+    "toml": true
+  },
   "format_on_save": "on",
   "formatter": "prettier",
   "languages": {

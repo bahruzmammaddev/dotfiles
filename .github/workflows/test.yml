@@ -31,6 +31,11 @@ jobs:
             python3 -m json.tool "$jsonFile" >/dev/null
           done
           python3 -c 'import xml.etree.ElementTree as ET; ET.parse("lang/maven/settings.xml")'
+          for tomlFile in shell/mise/config.toml lang/python/ruff.toml lang/python/poetry-config.toml; do
+            python3 -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' "$tomlFile"
+          done
+          test -s packages/debian.txt
+          test -s packages/fedora.txt
 
       - name: Test install and uninstall in sandbox home
         run: |
@@ -41,7 +46,7 @@ jobs:
 
           stubDirectory="$RUNNER_TEMP/stub-bin"
           mkdir -p "$stubDirectory"
-          for commandName in starship mise prettier gh lazygit nvim vim code subl zed tmux ghostty npm pip3 clang-format clang-tidy gradle mvn docker mariadb psql; do
+          for commandName in starship mise prettier gh lazygit nvim vim code subl zed tmux ghostty npm pip3 go ruff poetry clang-format clang-tidy gradle mvn docker mariadb psql; do
             printf '#!/bin/sh\nexit 0\n' > "$stubDirectory/$commandName"
             chmod +x "$stubDirectory/$commandName"
           done
@@ -49,7 +54,7 @@ jobs:
 
           ./install.sh --no-packages
           ./install.sh --no-packages | tee "$RUNNER_TEMP/second.log"
-          test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 38
+          test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 41
           test -f "$HOME/.gitconfig.local"
           test "$(git config --file "$HOME/.gitconfig.local" --get user.email)" = "bahruzmammadov.dev@gmail.com"
 
@@ -72,6 +77,9 @@ jobs:
           test -L "$HOME/.npmrc"
           test -L "$HOME/.docker/config.json"
           test -L "$HOME/.config/pip/pip.conf"
+          test -L "$HOME/.config/go/env"
+          test -L "$HOME/.config/ruff/ruff.toml"
+          test -L "$HOME/.config/pypoetry/config.toml"
           test -L "$HOME/.gradle/gradle.properties"
           test -L "$HOME/.m2/settings.xml"
           test -L "$HOME/.my.cnf"
@@ -117,7 +125,7 @@ jobs:
 
           stubDirectory="$RUNNER_TEMP/stub-bin"
           mkdir -p "$stubDirectory"
-          for commandName in starship mise prettier gh lazygit nvim vim code subl zed tmux ghostty npm pip3 clang-format clang-tidy gradle mvn docker mariadb psql; do
+          for commandName in starship mise prettier gh lazygit nvim vim code subl zed tmux ghostty npm pip3 go ruff poetry clang-format clang-tidy gradle mvn docker mariadb psql; do
             printf '#!/bin/sh\nexit 0\n' > "$stubDirectory/$commandName"
             chmod +x "$stubDirectory/$commandName"
           done
@@ -125,7 +133,7 @@ jobs:
 
           ./install.sh --no-packages
           ./install.sh --no-packages | tee "$RUNNER_TEMP/second.log"
-          test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 38
+          test "$(grep -c '^OK' "$RUNNER_TEMP/second.log")" -eq 41
           test "$(git config --file "$HOME/.gitconfig.local" --get user.email)" = "bahruzmammadov.dev@gmail.com"
 
           test -L "$HOME/.bashrc"
@@ -136,6 +144,11 @@ jobs:
           test -L "$HOME/Library/Application Support/Code/User/settings.json"
           test -L "$HOME/Library/Application Support/Code/User/keybindings.json"
           test -L "$HOME/Library/Application Support/Sublime Text/Packages/User/Preferences.sublime-settings"
+          test -L "$HOME/.config/zed/settings.json"
+          test -L "$HOME/Library/Application Support/pip/pip.conf"
+          test -L "$HOME/Library/Application Support/go/env"
+          test -L "$HOME/.config/ruff/ruff.toml"
+          test -L "$HOME/Library/Application Support/pypoetry/config.toml"
           test -L "$HOME/.docker/config.json"
           test -L "$HOME/.prettierrc"
           test -L "$HOME/.clang-format"
@@ -175,6 +188,52 @@ jobs:
             brew info --cask "$caskName" >/dev/null || { echo "missing cask: $caskName"; exit 1; }
           done
 
+  cross-distro:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: debian
+            image: debian:stable-slim
+            setup: apt-get update -qq
+            upgradePattern: would upgrade installed packages
+            osPattern: would upgrade Debian release
+          - name: ubuntu
+            image: ubuntu:24.04
+            setup: apt-get update -qq
+            upgradePattern: would upgrade installed packages
+            osPattern: would upgrade Ubuntu release
+          - name: fedora
+            image: fedora:latest
+            setup: dnf -q makecache
+            upgradePattern: would upgrade installed packages
+            osPattern: would download Fedora
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preview package and OS upgrade plans in ${{ matrix.name }}
+        run: |
+          docker run --rm -v "$PWD:/dotfiles:ro" -w /dotfiles "${{ matrix.image }}" bash -c '
+            set -euo pipefail
+            ${{ matrix.setup }}
+            ./packages.sh --dry-run --no-upgrade > /tmp/install.log
+            ./packages.sh --upgrade --dry-run > /tmp/upgrade.log
+            ./packages.sh --upgrade-os --dry-run > /tmp/upgrade-os.log
+            ./packages.sh --upgrade-all --dry-run > /tmp/upgrade-all.log
+            cat /tmp/install.log
+            echo "--- package upgrade"
+            cat /tmp/upgrade.log
+            echo "--- OS upgrade"
+            cat /tmp/upgrade-os.log
+            grep -q "==> Summary" /tmp/install.log
+            grep -q "==> .*: would install" /tmp/install.log
+            grep -q "${{ matrix.upgradePattern }}" /tmp/upgrade.log
+            grep -q "${{ matrix.upgradePattern }}" /tmp/upgrade-all.log
+            grep -q "${{ matrix.osPattern }}" /tmp/upgrade-os.log
+            grep -q "${{ matrix.osPattern }}" /tmp/upgrade-all.log
+          '
+
   wsl:
     runs-on: windows-latest
     steps:
@@ -193,7 +252,7 @@ jobs:
 
           stubDirectory="$HOME/stub-bin"
           mkdir -p "$stubDirectory"
-          for commandName in starship mise prettier gh lazygit nvim vim code subl zed tmux ghostty npm pip3 clang-format clang-tidy gradle mvn docker mariadb psql; do
+          for commandName in starship mise prettier gh lazygit nvim vim code subl zed tmux ghostty npm pip3 go ruff poetry clang-format clang-tidy gradle mvn docker mariadb psql; do
             printf '#!/bin/sh\nexit 0\n' > "$stubDirectory/$commandName"
             chmod +x "$stubDirectory/$commandName"
           done
@@ -204,7 +263,7 @@ jobs:
 
           ./install.sh --no-packages
           ./install.sh --no-packages | tee "$HOME/second.log"
-          test "$(grep -c '^OK' "$HOME/second.log")" -eq 38
+          test "$(grep -c '^OK' "$HOME/second.log")" -eq 41
 
           test -L "$HOME/.bashrc"
           test -L "$HOME/.zshrc"
@@ -215,6 +274,11 @@ jobs:
           test -L "$HOME/.config/ghostty/config"
           test -L "$HOME/.config/Code/User/settings.json"
           test -L "$HOME/.config/sublime-text/Packages/User/Preferences.sublime-settings"
+          test -L "$HOME/.config/zed/settings.json"
+          test -L "$HOME/.config/pip/pip.conf"
+          test -L "$HOME/.config/go/env"
+          test -L "$HOME/.config/ruff/ruff.toml"
+          test -L "$HOME/.config/pypoetry/config.toml"
           test -L "$HOME/.prettierrc"
           test -L "$HOME/.clang-format"
           test -L "$HOME/.docker/config.json"

@@ -35,10 +35,34 @@ case "$(uname -s)" in
   Darwin)
     vscodeUserDirectory="$HOME/Library/Application Support/Code/User"
     sublimeDirectory="$HOME/Library/Application Support/Sublime Text"
+    zedDirectory="$HOME/.config/zed"
+    goConfigDirectory="$HOME/Library/Application Support/go"
+    pipConfigDirectory="$HOME/Library/Application Support/pip"
+    poetryConfigDirectory="$HOME/Library/Application Support/pypoetry"
+    ruffConfigDirectory="$HOME/.config/ruff"
+    ;;
+  MINGW*|MSYS*|CYGWIN*)
+    appDataDirectory="${APPDATA:-$HOME/AppData/Roaming}"
+    if command -v cygpath >/dev/null 2>&1; then
+      appDataDirectory="$(cygpath -u "$appDataDirectory")"
+    fi
+    vscodeUserDirectory="$appDataDirectory/Code/User"
+    sublimeDirectory="$appDataDirectory/Sublime Text"
+    zedDirectory="$appDataDirectory/Zed"
+    goConfigDirectory="$appDataDirectory/go"
+    pipConfigDirectory="$appDataDirectory/pip"
+    poetryConfigDirectory="$appDataDirectory/pypoetry"
+    ruffConfigDirectory="$appDataDirectory/ruff"
     ;;
   *)
-    vscodeUserDirectory="$HOME/.config/Code/User"
-    sublimeDirectory="$HOME/.config/sublime-text"
+    configHomeDirectory="${XDG_CONFIG_HOME:-$HOME/.config}"
+    vscodeUserDirectory="$configHomeDirectory/Code/User"
+    sublimeDirectory="$configHomeDirectory/sublime-text"
+    zedDirectory="$configHomeDirectory/zed"
+    goConfigDirectory="$configHomeDirectory/go"
+    pipConfigDirectory="$configHomeDirectory/pip"
+    poetryConfigDirectory="$configHomeDirectory/pypoetry"
+    ruffConfigDirectory="$configHomeDirectory/ruff"
     ;;
 esac
 
@@ -61,18 +85,21 @@ manifest=(
   "editor/sublime/Packages/User/Package Control.sublime-settings:__sublime__/Packages/User/Package Control.sublime-settings"
   "editor/sublime/Packages/User/prettierd_format.sublime-settings:__sublime__/Packages/User/prettierd_format.sublime-settings"
   "editor/sublime/Packages/User/Terminus/Terminus.hidden-color-scheme:__sublime__/Packages/User/Terminus/Terminus.hidden-color-scheme"
-  "editor/zed/settings.json:.config/zed/settings.json"
-  "editor/zed/keymap.json:.config/zed/keymap.json"
-  "editor/zed/themes/omazed.json:.config/zed/themes/omazed.json"
+  "editor/zed/settings.json:__zed__/settings.json"
+  "editor/zed/keymap.json:__zed__/keymap.json"
+  "editor/zed/themes/omazed.json:__zed__/themes/omazed.json"
   "editor/editorconfig/editorconfig:.editorconfig"
   "shell/prettier/prettierrc.json:.prettierrc"
   "shell/prettier/prettierignore:.prettierignore"
   "lang/npm/npmrc:.npmrc"
-  "lang/pip/pip.conf:.config/pip/pip.conf"
+  "lang/pip/pip.conf:__pip__/pip.conf"
   "lang/clang/clang-format:.clang-format"
   "lang/clang/clang-tidy:.clang-tidy"
   "lang/gradle/gradle.properties:.gradle/gradle.properties"
   "lang/maven/settings.xml:.m2/settings.xml"
+  "lang/go/env:__go__/env"
+  "lang/python/ruff.toml:__ruff__/ruff.toml"
+  "lang/python/poetry-config.toml:__poetry__/config.toml"
   "docker/config.json:.docker/config.json"
   "db/mariadb/my.cnf:.my.cnf"
   "db/postgresql/psqlrc:.psqlrc"
@@ -87,8 +114,48 @@ resolveTarget() {
   case "$1" in
     __vscode__/*)  printf '%s/%s\n' "$vscodeUserDirectory" "${1#__vscode__/}" ;;
     __sublime__/*) printf '%s/%s\n' "$sublimeDirectory" "${1#__sublime__/}" ;;
+    __zed__/*)     printf '%s/%s\n' "$zedDirectory" "${1#__zed__/}" ;;
+    __go__/*)      printf '%s/%s\n' "$goConfigDirectory" "${1#__go__/}" ;;
+    __pip__/*)
+      local pipConfigRelativePath="${1#__pip__/}"
+      if isWindowsPlatform && [[ "$pipConfigRelativePath" == "pip.conf" ]]; then
+        pipConfigRelativePath="pip.ini"
+      fi
+      printf '%s/%s\n' "$pipConfigDirectory" "$pipConfigRelativePath"
+      ;;
+    __poetry__/*)  printf '%s/%s\n' "$poetryConfigDirectory" "${1#__poetry__/}" ;;
+    __ruff__/*)    printf '%s/%s\n' "$ruffConfigDirectory" "${1#__ruff__/}" ;;
     *)             printf '%s/%s\n' "$HOME" "$1" ;;
   esac
+}
+
+isWindowsPlatform() {
+  case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+isManagedConfig() {
+  local sourcePath="$1" targetPath="$2"
+  if [[ -L "$targetPath" ]]; then
+    local linkTarget
+    linkTarget="$(readlink "$targetPath")"
+    [[ "$linkTarget" == "$sourcePath" ]] && return 0
+    if isWindowsPlatform && command -v cygpath >/dev/null 2>&1; then
+      [[ "$(cygpath -u "$linkTarget" 2>/dev/null || printf '%s' "$linkTarget")" == "$sourcePath" ]] && return 0
+    fi
+    return 1
+  fi
+  if isWindowsPlatform && [[ -e "$targetPath" ]]; then
+    if [[ -f "$sourcePath" && -f "$targetPath" ]] && cmp -s "$sourcePath" "$targetPath"; then
+      return 0
+    fi
+    if [[ -d "$sourcePath" && -d "$targetPath" ]] && diff -rq "$sourcePath" "$targetPath" >/dev/null 2>&1; then
+      return 0
+    fi
+  fi
+  return 1
 }
 
 matchesFilter() {
@@ -130,8 +197,8 @@ for entry in "${manifest[@]}"; do
   fi
   matchedCount=$((matchedCount + 1))
 
-  if [[ -L "$targetPath" && "$(readlink "$targetPath")" == "$sourcePath" ]]; then
-    rm "$targetPath"
+  if isManagedConfig "$sourcePath" "$targetPath"; then
+    rm -rf "$targetPath"
     printf 'REMOVED   %s\n' "$relativePath"
     restoreLatestBackup "$relativePath" "$targetPath"
   else
